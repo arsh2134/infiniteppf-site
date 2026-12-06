@@ -1,0 +1,12 @@
+/* Ajustements pour la version française (chargé après ../style.css). Le français est plus long que l'anglais. */
+.nav a.lang{font-size:.82rem;font-weight:700;letter-spacing:.06em}
+.q .tr{margin:8px 0 0;font-size:.88rem;line-height:1.45;color:var(--muted)}
+.btn .xs{display:none}
+@media(max-width:430px){.btn .lg{display:none}.btn .xs{display:inline}.nav a.back{display:none}}
+.head-phone{white-space:nowrap}
+/* Titre par défaut : « peinture d'origine. » est plus long que « factory paint. » */
+.hero:not(.alt) h1{font-size:clamp(3.3rem,5.15vw,5.5rem)}
+@media(max-width:840px){.hero:not(.alt) h1{font-size:clamp(2.9rem,6.3vw,3.7rem)}}
+@media(max-width:600px){.hero:not(.alt) h1{font-size:clamp(2.3rem,9.4vw,3.6rem)}}
+@media(min-width:601px){.hero.alt-truck h1,.hero.alt-fr h1{font-size:clamp(2.2rem,3.05vw,3.4rem)}}
+@media(max-width:600px){.hero.alt h1{font-size:clamp(1.7rem,7.1vw,2.8rem)}}
