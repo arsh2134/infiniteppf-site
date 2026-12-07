@@ -343,6 +343,10 @@
   const VARIANTS = ['new', 'new-car', 'earned', 'earned-it', 'truck', 'family', 'family-ev', 'lease', 'fr', 'gatineau-fr'];
   async function send(kind) {
     const q = quote(); if (!q || !state.contact) return false;
+    // Abuse cap: at most 4 posts per visit and 6 per browser per day (each post is a Zapier task + an email).
+    let n = 0, day = new Date().toDateString(), d = {day, n: 0};
+    try { n = +(sessionStorage.getItem('ippf_calc_sends') || 0); const x = JSON.parse(localStorage.getItem('ippf_lead_sends') || 'null'); if (x && x.day === day) d = x; } catch (e) {}
+    if (kind === 'update' && (n >= 4 || d.n >= 6)) return true;
     const consent = window.iacConsent ? window.iacConsent() : {ads: false};
     const eid = 'iac-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
     const summary = [
@@ -370,6 +374,7 @@
     if (!ok) try { ok = !!(navigator.sendBeacon && navigator.sendBeacon(C.LEAD_HOOK, out)); } catch (e) {}
     if (!ok && !C.PREVIEW) { try { await fetch(C.LEAD_HOOK, {method: 'POST', mode: 'no-cors', keepalive: true, body: out}); ok = true; } catch (e) {} }
     if (ok) {
+      try { sessionStorage.setItem('ippf_calc_sends', String(n + 1)); d.n += 1; localStorage.setItem('ippf_lead_sends', JSON.stringify(d)); } catch (e) {}
       state.sentSig = sig();
       if (kind !== 'update' && window.iacTrack) window.iacTrack('Lead', {value: q.total, currency: 'CAD', content_name: pk[state.pkg].name, content_category: 'PPF calculator'}, {eventID: eid});
     }
@@ -382,7 +387,7 @@
     if (!state.cls) problem = T.needVehicle;
     else if (!state.pkg) problem = T.needPkg;
     else if (!first) problem = T.errName;
-    else if (phone.replace(/\D/g, '').length < 10) problem = T.errPhone;
+    else if (!/^[2-9]\d{2}[2-9]\d{6}$/.test(phone.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''))) problem = T.errPhone;
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) problem = T.errEmail;
     else if (!F.consent.checked) problem = T.errConsent;
     if (problem) { gErr.textContent = problem; gErr.hidden = false; return; }

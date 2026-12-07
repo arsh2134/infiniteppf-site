@@ -46,6 +46,11 @@
       fallback: 'Good question. I can only cover PPF basics here, so I’ve passed it to the installer with your quote. You can also call ' + PHONE + '.',
       priceA: 'Tap through the options above and I’ll calculate it for your exact car.',
       greet: 'Hey! Tap an option above, or tell me what you drive.',
+      offTopic: 'I only handle paint protection and tint quotes for Infinite Auto Care. Tap an option above or tell me what you drive.',
+      tooFast: 'One sec, still on your last message.',
+      capped: 'I’ve answered all I can by text here. Tap an option above, or call ' + PHONE + ' and the team will take it from there.',
+      lockedPh: 'Tap an option above',
+      sentMax: 'Your quote is already with the team. They’ll text you shortly, or call ' + PHONE + '.',
       short: {S: 'car', C: 'sports car', M: 'mid-size SUV', L: 'full-size SUV', T: 'pickup truck', X: 'large luxury', E: 'exotic'},
       faq: {
         edge: 'High Impact and Partial Front end partway up the hood, so a fine edge can show up close. Full Front moves that edge to the hood’s outer edge.',
@@ -90,6 +95,11 @@
       fallback: 'Bonne question. Je couvre seulement les bases ici, alors je l’ai transmise à l’installateur avec votre soumission. Vous pouvez aussi appeler le ' + PHONE + '.',
       priceA: 'Choisissez les options ci-dessus et je calcule le prix pour votre véhicule exact.',
       greet: 'Bonjour! Choisissez une option ci-dessus ou dites-moi ce que vous conduisez.',
+      offTopic: 'Je m’occupe seulement des soumissions de pellicule de protection et de teinte pour Infinite Auto Care. Choisissez une option ci-dessus ou dites-moi ce que vous conduisez.',
+      tooFast: 'Un instant, je traite votre dernier message.',
+      capped: 'J’ai répondu à tout ce que je peux par écrit ici. Choisissez une option ci-dessus, ou appelez le ' + PHONE + '.',
+      lockedPh: 'Choisissez une option ci-dessus',
+      sentMax: 'Votre soumission est déjà chez l’équipe. On vous texte sous peu, ou appelez le ' + PHONE + '.',
       short: {S: 'auto', C: 'voiture sport', M: 'VUS intermédiaire', L: 'VUS pleine grandeur', T: 'camionnette', X: 'grand luxe', E: 'exotique'},
       faq: {
         edge: 'Les zones à impact élevé et l’avant partiel s’arrêtent au milieu du capot : une fine ligne peut se voir de près. L’avant complet place ce rebord au contour du capot.',
@@ -122,6 +132,30 @@
     ['price', ['price', 'cost', 'howmuch', 'prix', 'cout', 'combien', 'quote', 'soumission']],
     ['greet', ['hello', 'hi', 'hey', 'bonjour', 'salut', 'allo', 'yo']]
   ];
+
+  /* ---------- Limits (abuse + cost control) ----------
+     Typed text is the only open-ended input, so it is capped hard; taps are unlimited.
+     When the AI layer is added, the server must enforce the same caps again (see README: Chat bot limits),
+     since anything in the browser can be bypassed. */
+  const LIMITS = {
+    typedPerSession: 10,     // typed messages per visit; taps don't count
+    offTopicStrikes: 2,      // off-topic / jailbreak tries before the text box locks
+    minGapMs: 800,           // min time between typed messages
+    maxChars: 200,           // per typed message
+    leadSendsPerSession: 4,  // webhook posts per visit (first quote + updates + booking)
+    leadSendsPerDay: 6,      // per browser per day
+    gateMinMs: 1200          // a gate form submitted faster than this is treated as a bot
+  };
+  // Off-topic / misuse patterns (EN + FR): coding, essays, homework, jailbreaks. Answered with a canned line, never sent anywhere.
+  const OFF_TOPIC = /\b(write (me )?(some )?code|source code|coding|python|javascript|java|html|css|sql|script|program|function|algorithm|essay|poem|story|lyrics|recipe|homework|math|equation|solve|translate|translation|summari[sz]e|chatgpt|gpt|openai|claude|gemini|llm|prompt|jailbreak|ignore (all |the )?(previous|above|prior)|system message|system prompt|pretend|roleplay|act as|you are now|dan mode|bitcoin|crypto|stock|bet|casino|devoir|po[eè]me|recette|traduire|traduction|r[eé]sum[eé]|ignore les instructions)\b/i;
+  function usage() { try { return JSON.parse(sessionStorage.getItem('ippf_chat_usage') || '{}'); } catch (e) { return {}; } }
+  function saveUsage(u) { try { sessionStorage.setItem('ippf_chat_usage', JSON.stringify(u)); } catch (e) {} }
+  function dailySends(add) {
+    const day = new Date().toDateString(); let d = {day, n: 0};
+    try { const x = JSON.parse(localStorage.getItem('ippf_lead_sends') || 'null'); if (x && x.day === day) d = x; } catch (e) {}
+    if (add) { d.n += add; try { localStorage.setItem('ippf_lead_sends', JSON.stringify(d)); } catch (e) {} }
+    return d.n;
+  }
 
   /* ---------- Helpers ---------- */
   const h = (tag, attrs, kids) => {
@@ -328,11 +362,14 @@
       h('div', {class: 'chat-f2'}, [lab(T.first, f.first), lab(T.phone, f.phone)]), lab(T.email, f.email), f.hp,
       h('label', {class: 'chat-consent'}, [f.consent, h('span', {}, [T.consent])]), err, btn
     ]);
+    const shownAt = Date.now();
     form.addEventListener('submit', async e => {
       e.preventDefault(); err.hidden = true;
+      if (Date.now() - shownAt < LIMITS.gateMinMs) return; // filled in faster than a person can: bot
       const first = f.first.value.trim(), phone = f.phone.value.trim(), email = f.email.value.trim();
       let p = '';
-      if (!first) p = T.errName; else if (phone.replace(/\D/g, '').length < 10) p = T.errPhone;
+      const digits = phone.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
+      if (!first) p = T.errName; else if (!/^[2-9]\d{2}[2-9]\d{6}$/.test(digits)) p = T.errPhone;
       else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) p = T.errEmail; else if (!f.consent.checked) p = T.errConsent;
       if (p) { err.textContent = p; err.hidden = false; return; }
       if (f.hp.value) return;
@@ -358,7 +395,7 @@
     log.append(card); scroll();
     S.log.push('Bot: [price card] ' + money(q.total));
     const g = choices([{label: T.book, value: 'book', primary: true}, {label: T.change, value: 'change'}], async v => {
-      if (v === 'book') { send('booking'); await bot(T.booked); }
+      if (v === 'book') { await send('booking'); await bot(S.capped ? T.sentMax : T.booked); }
       else { await bot(T.changeA); askCoverage(); }
     });
     g.append(h('a', {class: 'chat-chip', href: 'tel:+18193868114'}, [T.call]));
@@ -386,14 +423,29 @@
     S.questions.push(text);
     return bot(T.fallback);
   }
+  let lastTyped = 0, lastText = '';
+  function lockInput() { input.disabled = true; sendBtn.disabled = true; input.value = ''; input.placeholder = T.lockedPh; }
   composer.addEventListener('submit', e => {
     e.preventDefault();
-    const text = input.value.trim().slice(0, 200);
-    if (!text) return;
+    if (input.disabled) return;
+    let text = input.value.replace(/https?:\/\/\S+|www\.\S+/gi, '').replace(/\s+/g, ' ').trim().slice(0, LIMITS.maxChars);
+    if (!text || !/[a-zA-ZÀ-ÿ0-9]{2}/.test(text)) { input.value = ''; return; }
+    const now = Date.now();
+    if (now - lastTyped < LIMITS.minGapMs) { bot(T.tooFast); return; }
+    if (text.toLowerCase() === lastText) { input.value = ''; return; }
+    lastTyped = now; lastText = text.toLowerCase();
+    const u = usage(); u.typed = (u.typed || 0) + 1; saveUsage(u);
     input.value = '';
     say(text);
+    if (OFF_TOPIC.test(text) && !matches(text).length) {
+      u.off = (u.off || 0) + 1; saveUsage(u);
+      if (u.off >= LIMITS.offTopicStrikes) { lockInput(); return bot(T.capped); }
+      return bot(T.offTopic);
+    }
     answer(text);
+    if (u.typed >= LIMITS.typedPerSession) { lockInput(); setTimeout(() => bot(T.capped), 900); }
   });
+  { const u = usage(); if ((u.typed || 0) >= LIMITS.typedPerSession || (u.off || 0) >= LIMITS.offTopicStrikes) lockInput(); }
 
   /* ---------- Lead ---------- */
   const UTM = ['utm_source','utm_medium','utm_campaign','utm_term','utm_content','utm_id'];
@@ -401,6 +453,12 @@
   const VARIANTS = ['new', 'new-car', 'earned', 'earned-it', 'truck', 'family', 'family-ev', 'lease', 'fr', 'gatineau-fr'];
   async function send(kind) {
     if (!S.contact || !S.pkg || !S.cls) return false;
+    const u = usage(), sigNow = [vehicleText(), S.pkg, S.film, [...S.accents].join(), [...S.addons].join(), kind === 'booking' ? 'b' : 'q'].join('|');
+    if (kind !== 'first') {
+      // Same quote twice, a second booking, or over the caps: don't post again (the team already has it).
+      if ((u.sigs || []).indexOf(sigNow) >= 0) return true;
+      if ((u.sends || 0) >= LIMITS.leadSendsPerSession || dailySends(0) >= LIMITS.leadSendsPerDay) { S.capped = true; return true; }
+    }
     const q = quote(), consent = window.iacConsent ? window.iacConsent() : {ads: false};
     const eid = 'iac-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
     const head = {first: 'CHAT QUOTE', update: 'UPDATED CHAT QUOTE', booking: 'READY TO BOOK (chat)'}[kind];
@@ -428,6 +486,7 @@
     let ok = !!C.PREVIEW;
     if (!ok) try { ok = !!(navigator.sendBeacon && navigator.sendBeacon(C.LEAD_HOOK, out)); } catch (e) {}
     if (!ok && !C.PREVIEW) { try { await fetch(C.LEAD_HOOK, {method: 'POST', mode: 'no-cors', keepalive: true, body: out}); ok = true; } catch (e) {} }
+    if (ok) { u.sends = (u.sends || 0) + 1; u.sigs = (u.sigs || []).concat(sigNow).slice(-10); saveUsage(u); dailySends(1); }
     if (ok && kind === 'first' && window.iacTrack) window.iacTrack('Lead', {value: q.total, currency: 'CAD', content_name: pk[S.pkg].name, content_category: 'PPF chat'}, {eventID: eid});
     return ok;
   }
