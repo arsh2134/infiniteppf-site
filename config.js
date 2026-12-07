@@ -58,9 +58,9 @@ window.IAC = {
 
   /* ---------- Per-language paths ---------- */
   PATHS: {
-    en: { quote: 'quote.html', index: 'index.html', assets: 'assets/', ghl: {} },
+    en: { quote: '/quote.html', index: '/', assets: '/assets/', ghl: {} },
     // CONFIRM WITH RISHI: a French GHL form; the iframe sends lang=fr (needs a hidden "lang" field).
-    fr: { quote: 'soumission.html', index: 'index.html', assets: '../assets/', ghl: { lang: 'fr' } }
+    fr: { quote: '/fr/soumission.html', index: '/fr/', assets: '/assets/', ghl: { lang: 'fr' } }
   },
   PRIVACY_URL: 'https://infiniteppf.com/privacy.html', // FR pages override below
   PRIVACY_URL_FR: 'https://infiniteppf.com/fr/confidentialite.html',
