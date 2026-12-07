@@ -119,6 +119,8 @@ window.IAC = {
       consent: {
         label: 'Cookie consent',
         title: 'Cookies and ad measurement.',
+        short: 'With your permission, we use Meta and Google ad tags to measure our ads. They stay off unless you accept.',
+        more: 'Details',
         message: 'We use necessary cookies to run this site and the quote form. With your permission, we also use the Meta Pixel (Meta Platforms) and the Google Ads tag (Google) to measure and improve our ads, for example to count quote requests and taps on our phone number. These tags can identify your device and be used for advertising profiling, and Meta and Google may process this data outside Quebec. They stay off unless you turn it on. You can change your choice at any time with “Cookie settings” at the bottom of every page.',
         privacy: 'Privacy policy',
         refuse: 'Refuse',
@@ -176,6 +178,8 @@ window.IAC = {
       consent: {
         label: 'Consentement aux témoins',
         title: 'Témoins et mesure publicitaire.',
+        short: 'Avec votre permission, nous utilisons les balises publicitaires de Meta et de Google pour mesurer nos publicités. Elles demeurent désactivées sauf si vous acceptez.',
+        more: 'Détails',
         message: 'Nous utilisons des témoins nécessaires au fonctionnement du site et du formulaire de soumission. Avec votre permission, nous utilisons aussi le pixel Meta (Meta Platforms) et la balise Google Ads (Google) pour mesurer et améliorer nos publicités, par exemple pour compter les demandes de soumission et les appels lancés depuis notre numéro de téléphone. Ces balises peuvent identifier votre appareil et servir au profilage publicitaire, et Meta et Google peuvent traiter ces données à l’extérieur du Québec. Elles demeurent désactivées tant que vous ne les activez pas. Vous pouvez modifier votre choix en tout temps au moyen du lien « Paramètres des témoins » au bas de chaque page.',
         privacy: 'Politique de confidentialité',
         refuse: 'Refuser',

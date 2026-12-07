@@ -18,7 +18,7 @@
   /* ---------- Strings ---------- */
   const T = {
     en: {
-      launcher: 'Get my price', hero: 'Instant price', teaser: 'Get your exact PPF price in 60 seconds.', close: 'Close chat', dismiss: 'Dismiss',
+      launcher: 'Get my price', hero: 'AI quote', discTitle: 'AI quote', discBody: 'This AI quote is an automated estimate provided for research purposes only. It is not a binding price or offer. Infinite Auto Care confirms your exact price before you book.', discOk: 'Continue', discCancel: 'Cancel', teaser: 'Get your exact PPF price in 60 seconds.', close: 'Close chat', dismiss: 'Dismiss',
       title: 'Infinite PPF Assistant', sub: 'XPEL installer · Gatineau · replies instantly',
       ph: 'Type your car or a question', send: 'Send', scope: 'Answers about paint protection and tint only',
       hi: 'Hey! I’ll get you an exact PPF price in about a minute. What are you driving? Type it, or tap a type.',
@@ -67,7 +67,7 @@
       }
     },
     fr: {
-      launcher: 'Mon prix', hero: 'Prix instantané', teaser: 'Obtenez le prix exact de votre pellicule en 60 secondes.', close: 'Fermer le clavardage', dismiss: 'Fermer',
+      launcher: 'Mon prix', hero: 'Soumission IA', discTitle: 'Soumission IA', discBody: 'Cette soumission IA est une estimation automatisée fournie à titre indicatif seulement. Il ne s’agit ni d’un prix ferme ni d’une offre. Infinite Auto Care confirme votre prix exact avant la réservation.', discOk: 'Continuer', discCancel: 'Annuler', teaser: 'Obtenez le prix exact de votre pellicule en 60 secondes.', close: 'Fermer le clavardage', dismiss: 'Fermer',
       title: 'Assistant Infinite PPF', sub: 'Installateur XPEL · Gatineau · réponse instantanée',
       ph: 'Votre véhicule ou une question', send: 'Envoyer', scope: 'Réponses sur la pellicule de protection et la teinte seulement',
       hi: 'Bonjour! Je vous donne un prix exact en environ une minute. Que conduisez-vous? Écrivez-le ou choisissez un type.',
@@ -509,33 +509,29 @@
   teaserX.addEventListener('click', () => { teaser.hidden = true; try { sessionStorage.setItem('ippf_chat_teaser', '1'); } catch (e) {} });
   closeBtn.addEventListener('click', close);
   panel.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-  /* Mobile declutter: the chat gets a button next to the hero CTA, and the floating launcher + teaser only appear
-     once that button has scrolled off screen, and never while the cookie banner is open. */
-  const mobile = matchMedia('(max-width:600px)');
+  /* AI quote: no floating chat bubble. The chat opens only from an "AI quote" button (next to the hero CTA, or any
+     [data-chat] element), after a one-time disclaimer that the price is an estimate for research purposes. */
   const heroActions = document.querySelector('.hero .actions');
   if (heroActions && !heroActions.querySelector('[data-chat]')) {
-    const hb = h('a', {href: '#', class: 'text-action chat-hero', 'data-chat': ''}, [T.hero || T.launcher]);
-    heroActions.append(hb);
+    heroActions.append(h('a', {href: '#', class: 'text-action chat-hero', 'data-chat': ''}, [T.hero]));
   }
-  document.querySelectorAll('[data-chat]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); open(); }));
-  const root = document.documentElement;
-  const consentOpen = () => { const c = document.querySelector('.consent'); return !!(c && !c.hidden); };
-  let heroVisible = !!heroActions;
-  function placeFloat() {
-    const away = mobile.matches && (heroVisible || consentOpen());
-    root.classList.toggle('chat-float-away', away);
-    if (!away) maybeTeaser();
+  const discOk = h('button', {type: 'button', class: 'btn ai-disc-ok'}, [T.discOk]);
+  const discNo = h('button', {type: 'button', class: 'ai-disc-no'}, [T.discCancel]);
+  const disc = h('div', {class: 'ai-disc', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'ai-disc-t', hidden: true}, [
+    h('div', {class: 'ai-disc-box'}, [h('p', {class: 'ai-disc-t', id: 'ai-disc-t'}, [T.discTitle]), h('p', {class: 'ai-disc-b'}, [T.discBody]), h('div', {class: 'ai-disc-row'}, [discNo, discOk])])
+  ]);
+  document.body.append(disc);
+  let discFrom = null;
+  function askThenOpen(from) {
+    let ok = false; try { ok = !!sessionStorage.getItem('ippf_ai_ok'); } catch (e) {}
+    if (ok) { open(); return; }
+    discFrom = from || null; disc.hidden = false; discOk.focus({preventScroll: true});
   }
-  if (heroActions && 'IntersectionObserver' in window) {
-    new IntersectionObserver(es => { heroVisible = es[0].isIntersecting; placeFloat(); }, {rootMargin: '0px 0px -80px 0px'}).observe(heroActions);
-  } else heroVisible = false;
-  let seenTeaser = false; try { seenTeaser = !!sessionStorage.getItem('ippf_chat_teaser'); } catch (e) {}
-  let teaserArmed = false;
-  function maybeTeaser() {
-    if (teaserArmed || seenTeaser || S.started) return;
-    teaserArmed = true;
-    setTimeout(() => { if (panel.hidden && !S.started && !root.classList.contains('chat-float-away')) teaser.hidden = false; else teaserArmed = false; }, 6000);
-  }
+  discOk.addEventListener('click', () => { try { sessionStorage.setItem('ippf_ai_ok', '1'); } catch (e) {} disc.hidden = true; open(); });
+  discNo.addEventListener('click', () => { disc.hidden = true; if (discFrom) discFrom.focus({preventScroll: true}); });
+  disc.addEventListener('keydown', e => { if (e.key === 'Escape') discNo.click(); });
+  disc.addEventListener('click', e => { if (e.target === disc) discNo.click(); });
+  document.querySelectorAll('[data-chat]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); askThenOpen(el); }));
   // Keep the launcher and teaser above the cookie banner while it is open.
   function clearBanner() {
     const c = document.querySelector('.consent');
@@ -544,9 +540,8 @@
     const t = off ? 'translateY(-' + off + 'px)' : '';
     launcher.style.transform = t; teaser.style.transform = t;
   }
-  new MutationObserver(() => { clearBanner(); placeFloat(); }).observe(document.body, {subtree: true, childList: true, attributes: true, attributeFilter: ['hidden']});
+  new MutationObserver(clearBanner).observe(document.body, {subtree: true, childList: true, attributes: true, attributeFilter: ['hidden']});
   addEventListener('resize', clearBanner);
   setTimeout(clearBanner, 300);
-  if (url.searchParams.get('chat') === '1') open();
-  else placeFloat();
+  if (url.searchParams.get('chat') === '1') askThenOpen();
 })();

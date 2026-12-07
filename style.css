@@ -304,11 +304,21 @@ html:not(.offer-on) [data-offer-ui]{display:none!important} /* offer shown only 
 .chat-launch{background:#fff;color:var(--ink);border:1px solid #d5dbdb}
 .chat-launch-ic{width:30px;height:30px;border-radius:50%;background:var(--gold);color:var(--ink)}
 .chat-launch-ic svg{width:17px;height:17px}
-/* ---------- Mobile declutter (Dec 7 2026): one floating thing at a time, one line of holiday, no duplicate CTAs ---------- */
+/* ---------- Mobile declutter + AI quote (Dec 7 2026): no floating chat, one line of holiday, no duplicate CTAs ---------- */
 .rb-short{display:none}
+.chat-launch,.chat-teaser{display:none!important}
 .chat-hero{display:inline-flex;align-items:center;gap:6px}
-.chat-hero:before{content:'';width:16px;height:16px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v11H9l-5 4z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v11H9l-5 4z'/%3E%3C/svg%3E") center/contain no-repeat}
-@media (min-width:601px){.chat-hero{display:none}}
+.chat-hero:before{content:'AI';display:grid;place-items:center;flex:none;min-width:24px;height:20px;padding:0 4px;border-radius:4px;background:var(--gold);color:var(--ink);font-size:.68rem;font-weight:800;letter-spacing:.02em;text-decoration:none}
+.ai-disc{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:16px;background:#0009}
+.ai-disc[hidden]{display:none}
+.ai-disc-box{width:min(420px,100%);background:#fff;color:var(--ink);border-radius:10px;border-top:4px solid var(--gold);padding:20px 20px 16px;box-shadow:0 20px 50px #0008}
+.ai-disc-t{font-weight:800;font-size:1.15rem;margin:0 0 8px}
+.ai-disc-b{font-size:.92rem;line-height:1.5;margin:0 0 16px;color:#2b3236}
+.ai-disc-row{display:flex;justify-content:flex-end;gap:10px}
+.ai-disc-no{background:none;border:1px solid #c9d0d1;border-radius:6px;padding:0 16px;font:inherit;font-weight:700;color:var(--ink);cursor:pointer}
+.ai-disc-ok{border:0;cursor:pointer}
+.consent-more{background:none;border:0;padding:0;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.consent-full{margin-top:8px}
 @media (max-width:600px){
   .xmas-ribbon{font-size:.8rem}
   .xmas-ribbon p{flex-wrap:nowrap;gap:8px;padding-block:7px}
@@ -319,6 +329,4 @@ html:not(.offer-on) [data-offer-ui]{display:none!important} /* offer shown only 
   .hero .eyebrow .eb-holiday{display:none}
   .has-chat .hero .actions .text-action[href="#coverage"]{display:none}
   .hero .actions{flex-wrap:wrap;row-gap:14px}
-  .chat-launch,.chat-teaser{transition:opacity .2s,visibility .2s}
-  .chat-float-away .chat-launch,.chat-float-away .chat-teaser{opacity:0;visibility:hidden;pointer-events:none}
 }

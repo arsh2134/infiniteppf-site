@@ -111,8 +111,16 @@
   function build() {
     banner = el('div', 'consent'); banner.setAttribute('role', 'region'); banner.setAttribute('aria-label', T.label);
     if (!pixelMode()) banner.classList.add('consent-maponly'); // no pixel: settings only cover the map
-    var p = el('p'); p.appendChild(el('strong', '', T.title)); p.appendChild(document.createTextNode(' ' + T.message + ' '));
-    var a = el('a', '', T.privacy); a.href = C.PRIVACY_URL; a.target = '_blank'; a.rel = 'noopener'; p.appendChild(a);
+    // Short summary up front; the full notice (what, who, outside Quebec, how to change) is one tap away under Details.
+    var p = el('p'); p.appendChild(el('strong', '', T.title)); p.appendChild(document.createTextNode(' ' + (T.short || T.message) + ' '));
+    var full = el('p', 'consent-full', T.message); full.hidden = true; full.id = 'consent-full';
+    var a = el('a', '', T.privacy); a.href = C.PRIVACY_URL; a.target = '_blank'; a.rel = 'noopener';
+    if (T.short) {
+      var more = el('button', 'consent-more', T.more || 'Details'); more.type = 'button';
+      more.setAttribute('aria-controls', 'consent-full'); more.setAttribute('aria-expanded', 'false');
+      more.addEventListener('click', function () { full.hidden = !full.hidden; more.setAttribute('aria-expanded', String(!full.hidden)); });
+      p.appendChild(more); p.appendChild(document.createTextNode(' · ')); p.appendChild(a);
+    } else { full = null; p.appendChild(a); }
     panel = el('div', 'consent-panel'); panel.hidden = true; panel.id = 'consent-panel';
     var nec = el('label', 'consent-opt'); var nb = el('input'); nb.type = 'checkbox'; nb.checked = true; nb.disabled = true; nec.appendChild(nb); nec.appendChild(el('span', '', T.necessary));
     var adl = el('label', 'consent-opt'); adsBox = el('input'); adsBox.type = 'checkbox'; adl.appendChild(adsBox); adl.appendChild(el('span', '', T.ads));
@@ -129,7 +137,7 @@
     yes.addEventListener('click', function () { decide(true, !!(state && state.map)); });
     set.addEventListener('click', function () { panel.hidden = !panel.hidden; set.setAttribute('aria-expanded', String(!panel.hidden)); });
     row.appendChild(no); row.appendChild(yes); row.appendChild(set);
-    banner.appendChild(p); banner.appendChild(row); banner.appendChild(panel);
+    banner.appendChild(p); if (full) banner.appendChild(full); banner.appendChild(row); banner.appendChild(panel);
     document.body.appendChild(banner);
   }
   function show(withPanel) {
