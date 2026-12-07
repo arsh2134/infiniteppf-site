@@ -45,7 +45,7 @@ window.IAC = {
 
   // Meta Pixel ID. CONFIRM WITH ARSH (Events Manager, ad account 118843048227221).
   // While '' nothing loads and no consent banner shows. Preview the banner with ?consent_preview=1.
-  PIXEL_ID: '',
+  PIXEL_ID: '1761102126026675',
 
   // Response-time promise for the quote and thanks pages. CONFIRM WITH RISHI.
   // Only fill in once the GHL auto-text is live. '' = no time promise shown.
