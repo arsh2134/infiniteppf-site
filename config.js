@@ -42,7 +42,8 @@ window.IAC = {
     // CONFIRM WITH RISHI: a French GHL form; the iframe sends lang=fr (needs a hidden "lang" field).
     fr: { quote: 'soumission.html', index: 'index.html', assets: '../assets/', ghl: { lang: 'fr' } }
   },
-  PRIVACY_URL: 'https://infiniteautocare.ca/privacy-policy/', // TODO: French policy URL once published
+  PRIVACY_URL: 'https://infiniteppf.com/privacy.html', // FR pages override below
+  PRIVACY_URL_FR: 'https://infiniteppf.com/fr/confidentialite.html',
 
   /* ---------- Strings rendered by JS (EN + FR) ---------- */
   STRINGS: {
@@ -120,7 +121,7 @@ window.IAC = {
         label: 'Consentement aux témoins',
         title: 'Témoins et mesure publicitaire.',
         message: 'Nous utilisons des témoins nécessaires au fonctionnement du site et du formulaire de soumission. Avec votre permission, nous utilisons aussi le pixel Meta (Meta Platforms) pour mesurer et améliorer nos publicités. Ce pixel peut identifier votre appareil et servir au profilage publicitaire, et Meta peut traiter ces données à l’extérieur du Québec. Il demeure désactivé tant que vous ne l’activez pas. Vous pouvez modifier votre choix en tout temps au moyen du lien « Paramètres des témoins » au bas de chaque page.',
-        privacy: 'Politique de confidentialité (en anglais)',
+        privacy: 'Politique de confidentialité',
         refuse: 'Refuser',
         accept: 'Accepter',
         settings: 'Paramètres',
@@ -137,3 +138,4 @@ window.IAC = {
 window.IAC.lang = (document.documentElement.lang || 'en').toLowerCase().indexOf('fr') === 0 ? 'fr' : 'en';
 window.IAC.t = window.IAC.STRINGS[window.IAC.lang];
 window.IAC.path = window.IAC.PATHS[window.IAC.lang];
+if (window.IAC.lang === 'fr') window.IAC.PRIVACY_URL = window.IAC.PRIVACY_URL_FR;
