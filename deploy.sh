@@ -24,7 +24,7 @@ cd "$(dirname "$0")"
 mkdir -p _deploy
 rm -f _deploy/site.zip
 zip -r -X -q _deploy/site.zip \
-  index.html quote.html thanks.html privacy.html config.js consent.js app.js packages.js style.css assets fr teintage tint \
+  index.html quote.html thanks.html privacy.html config.js consent.js app.js packages.js tintpicker.js style.css assets fr teintage tint \
   -x '*.DS_Store'
 echo "Built _deploy/site.zip:"
 unzip -l _deploy/site.zip | tail -n 1
