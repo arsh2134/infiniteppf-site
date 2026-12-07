@@ -51,7 +51,8 @@ document.querySelectorAll('a[data-terms]').forEach(link => link.addEventListener
 }));
 
 /* ---------- Holiday layer (config HOLIDAY_*, switches off by itself after Dec 25) ---------- */
-if (C.HOLIDAY_ON && C.h) {
+var holidayMode = document.body && document.body.dataset.holiday;
+if (((holidayMode === 'on') || (holidayMode !== 'off' && C.HOLIDAY_ON)) && C.h) {
   const H = C.h, root = document.documentElement;
   const tintPage = /\/(tint|teintage)\//.test(location.pathname);
   root.classList.add('xmas');
@@ -228,7 +229,7 @@ if (mount) {
     out.set('lang', L);
     out.set('page', location.origin + location.pathname);
     out.set('event_id', eid);
-    if (C.OFFER_ACTIVE && !isTint) out.set('offer', 'windshield');
+    if (C.OFFER_ACTIVE && !isTint && holidayMode !== 'off') out.set('offer', 'windshield');
     if (variant) out.set('v', variant);
     for (const name of UTM) { const v = page.searchParams.get(name); if (v && v.length <= 256) out.set(name, v); }
     if (consent.ads) for (const name of CLICK_IDS) { const v = page.searchParams.get(name); if (v && v.length <= 512) out.set(name, v); }
