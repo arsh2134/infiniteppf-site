@@ -31,7 +31,8 @@ const track = (name, params) => { if (window.iacTrack) window.iacTrack(name, par
 const offerEnd = C.OFFER_END[L] || '';
 const installBy = C.OFFER_INSTALL_BY[L] || '';
 // Offer UI is hidden by default in CSS and only shown when the offer is active (no flash of an unapproved offer).
-if (C.OFFER_ACTIVE) document.documentElement.classList.add('offer-on');
+const OFFER_ON = C.OFFER_ACTIVE && document.body.dataset.holiday !== 'off'; // year-round pages carry no holiday offer
+if (OFFER_ON) document.documentElement.classList.add('offer-on');
 document.querySelectorAll('[data-offer-rest]').forEach(el => {
   el.textContent = offerEnd ? fill(S.offerShortDated, {date: offerEnd}) : S.offerShort;
 });
@@ -41,7 +42,7 @@ document.querySelectorAll('[data-offer-terms]').forEach(el => {
 });
 function offerLinks(key) {
   document.querySelectorAll('a[data-offer]').forEach(link => {
-    link.href = routed(P.quote, key, C.OFFER_ACTIVE ? {offer: 'windshield'} : null);
+    link.href = routed(P.quote, key, OFFER_ON ? {offer: 'windshield'} : null);
   });
 }
 // "See terms" links open the FAQ item they point to.
@@ -56,7 +57,7 @@ if (((holidayMode === 'on') || (holidayMode !== 'off' && C.HOLIDAY_ON)) && C.h) 
   const H = C.h, root = document.documentElement;
   const tintPage = /\/(tint|teintage)\//.test(location.pathname);
   root.classList.add('xmas');
-  const useOffer = C.OFFER_ACTIVE && !tintPage;
+  const useOffer = OFFER_ON && !tintPage;
   const bar = document.createElement('div');
   bar.className = 'xmas-ribbon';
   const p = document.createElement('p');
