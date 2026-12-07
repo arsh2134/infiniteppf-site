@@ -36,10 +36,10 @@ window.IAC = {
   // Only fill in once the GHL auto-text is live. '' = no time promise shown.
   RESPONSE_TIME: { en: '', fr: '' },        // e.g. { en: 'within 2 business hours', fr: 'd’ici 2 heures ouvrables' }
 
-  // Lead copy for Arsh. Rishi's GHL form stays the real form (his CRM gets every lead); when it reports a
-  // submitted contact back to the page, app.js forwards that copy here (Zapier "IPPF Website Lead Copy to Arsh"
-  // -> email to arsh@thefinedetails.ca). '' turns the copy off. Add ?leadtest=1 to the quote URL to tag a test.
-  LEAD_COPY_HOOK: 'https://hooks.zapier.com/hooks/catch/27333799/CpudEDBJLyhSskWTf/',
+  // Website leads. Our own form (app.js) posts every quote request here: Zapier "IPPF Website Lead Copy to Arsh"
+  // -> instant email to arsh@thefinedetails.ca + confirmation email to the lead. Leads are owned by The Fine Details;
+  // they do NOT go to Rishi's GHL/CRM. Add ?leadtest=1 to a quote URL to tag a test lead.
+  LEAD_HOOK: 'https://hooks.zapier.com/hooks/catch/27333799/CpudEDBJLyhSskWTf/',
 
   /* ---------- Per-language paths ---------- */
   PATHS: {
@@ -76,6 +76,20 @@ window.IAC = {
         studio: ['Sports cars outside Infinite Auto Care', 'Infinite Auto Care · Gatineau, Québec'],
         audi: ['Audi RS Q8 in the installation bay', 'Audi RS Q8 · Paint protection film and window tint'],
         corvette: ['Yellow Corvette outside the shop', 'Corvette · Paint protection film and window tint']
+      },
+      form: {
+        name: 'Full name', phone: 'Mobile number', email: 'Email', emailHint: 'Optional. We send your quote here too.',
+        vehicle: 'Vehicle', vehiclePh: 'Year, make and model (e.g. 2024 Ford F-150)',
+        pkg: 'Package', pkgUnsure: 'Not sure yet, help me pick',
+        timing: 'When do you want it done?', timingOpts: ['As soon as possible', 'Within a month', 'In 1 to 3 months', 'Just want a price'],
+        pref: 'Best way to reach you', prefOpts: ['Text', 'Call', 'Email'],
+        notes: 'Anything else?', notesPh: 'Optional: new car, existing chips, questions…',
+        consent: 'I agree to be contacted by text, phone or email about this quote.',
+        submit: 'Get my price', sending: 'Sending…',
+        fine: 'No obligation. Your price is confirmed before you book.',
+        errName: 'Please enter your name.', errPhone: 'Please enter a valid mobile number.', errEmail: 'Please check your email address.',
+        errVehicle: 'Please enter your vehicle.', errConsent: 'Please check the box so we can send your price.',
+        errSend: 'Something went wrong. Please try again or call 819-386-8114.'
       },
       iframeTitle: 'Infinite Auto Care PPF quote request',
       // Consent banner: QUINN pack §3A (EN)
@@ -119,6 +133,20 @@ window.IAC = {
         studio: ['Voitures sport devant Infinite Auto Care', 'Infinite Auto Care · Gatineau (Québec)'],
         audi: ['Audi RS Q8 dans l’atelier de pose', 'Audi RS Q8 · Pellicule de protection et vitres teintées'],
         corvette: ['Corvette jaune devant l’atelier', 'Corvette · Pellicule de protection et vitres teintées']
+      },
+      form: {
+        name: 'Nom complet', phone: 'Cellulaire', email: 'Courriel', emailHint: 'Facultatif. On vous envoie aussi votre soumission ici.',
+        vehicle: 'Véhicule', vehiclePh: 'Année, marque et modèle (ex. 2024 Ford F-150)',
+        pkg: 'Forfait', pkgUnsure: 'Pas encore sûr, aidez-moi à choisir',
+        timing: 'Quand voulez-vous la pose?', timingOpts: ['Le plus tôt possible', 'D’ici un mois', 'Dans 1 à 3 mois', 'Je veux seulement un prix'],
+        pref: 'Comment vous joindre', prefOpts: ['Texto', 'Appel', 'Courriel'],
+        notes: 'Autre chose?', notesPh: 'Facultatif : véhicule neuf, éclats existants, questions…',
+        consent: 'J’accepte d’être contacté par texto, téléphone ou courriel au sujet de cette soumission.',
+        submit: 'Obtenir mon prix', sending: 'Envoi…',
+        fine: 'Sans engagement. Votre prix est confirmé avant de réserver.',
+        errName: 'Veuillez entrer votre nom.', errPhone: 'Veuillez entrer un numéro de cellulaire valide.', errEmail: 'Veuillez vérifier votre courriel.',
+        errVehicle: 'Veuillez entrer votre véhicule.', errConsent: 'Veuillez cocher la case pour qu’on puisse vous envoyer votre prix.',
+        errSend: 'Une erreur s’est produite. Réessayez ou appelez le 819 386-8114.'
       },
       iframeTitle: 'Demande de soumission pour pellicule de protection – Infinite Auto Care',
       // Bannière de consentement : QUINN §3A (FR)

@@ -1,7 +1,7 @@
 'use strict';
 /* Tint shade picker for /teintage/ and /tint/. Garage-menu style, real VLT percentages, Quebec rules:
    front side windows stay factory (SAAQ: no film), rear side + rear window any shade.
-   The choice is shown in the quote summary and passed to the HighLevel form as URL params. */
+   The choice is shown in the quote summary and sent with the quote form (app.js reads #tint-choice at submit). */
 (function () {
   const root = document.getElementById('picker');
   if (!root) return;

@@ -105,22 +105,19 @@ if (options) {
   offerLinks(selected);
 }
 
-/* ---------- Quote page: summary + GHL form ---------- */
+/* ---------- Quote page: summary + our own lead form ----------
+   Leads are captured by The Fine Details (Arsh) and NOT sent to Rishi's GHL/CRM.
+   The form posts to C.LEAD_HOOK (Zapier "IPPF Website Lead Copy to Arsh" -> instant email to Arsh
+   + confirmation email to the lead), then sends the visitor to the thanks page (Lead pixel fires there). */
 const mount = document.querySelector('#mount');
 if (mount) {
-  // CONFIRM WITH RISHI: the GHL form needs hidden fields with query keys "offer", "v", "ad_consent"
-  // (and "lang" for FR), plus the UTM keys, for these values to be saved.
-  // CONFIRM WITH RISHI: GHL CAPI must only fire when ad_consent=yes.
   const consent = window.iacConsent ? window.iacConsent() : {ads: false};
-  const extra = Object.assign({}, P.ghl, {ad_consent: consent.ads ? 'yes' : 'no'});
-  if (C.OFFER_ACTIVE) extra.offer = 'windshield';
-  const url = routed(mount.dataset.url, '', extra, {noClickIds: !consent.ads});
-  url.searchParams.delete('coverage');
+  const isTint = /\/(tint|teintage)\//.test(location.pathname);
+  const F = S.form;
   const pkgOut = document.querySelector('#sum-package');
   const filmOut = document.querySelector('#sum-film');
   if (selected) {
     const item = pk[selected];
-    url.searchParams.set('contactiac__detailing_service_type_9jj_copy', item.crm);
     if (pkgOut) pkgOut.textContent = item.name + ' · ' + fill(S.fromPrice, {price: item.price});
     if (filmOut) { filmOut.textContent = filmText(selected); filmOut.hidden = false; }
   } else if (pkgOut) {
@@ -129,43 +126,93 @@ if (mount) {
     if (change) change.textContent = S.comparePackages;
   }
   document.querySelectorAll('.back').forEach(link => { link.href = routed(P.index + '#coverage', selected); });
-  document.querySelector('#direct').href = url;
-  const frame = document.createElement('iframe');
-  const id = url.pathname.split('/').pop();
-  frame.id = 'inline-' + id; frame.title = S.iframeTitle;
-  Object.assign(frame.dataset, {formId:id,layoutIframeId:frame.id,layout:'{"id":"INLINE"}',formName:'FORM | PPF | Quote',height:'830',triggerType:'alwaysShow',activationType:'alwaysActivated',deactivationType:'neverDeactivate'});
-  frame.src = url.href; mount.append(frame);
+  const direct = document.querySelector('#direct');
+  if (direct) direct.remove();
 
-  /* Lead copy for Arsh. GHL's form reports the submitted contact to the parent page
-     (["set-sticky-contacts", "_ud", "<contact JSON>", ...]). Forward one copy per contact to
-     C.LEAD_COPY_HOOK. Rishi's form and CRM are untouched; if GHL never sends it, nothing breaks. */
-  if (C.LEAD_COPY_HOOK) {
-    const ghlOrigin = url.origin;
-    const sent = new Set();
-    window.addEventListener('message', event => {
-      try {
-        if (event.origin !== ghlOrigin || event.source !== frame.contentWindow) return;
-        const d = event.data;
-        if (!Array.isArray(d) || d[0] !== 'set-sticky-contacts' || typeof d[2] !== 'string') return;
-        let contact;
-        try { contact = JSON.parse(d[2]); } catch (e) { return; }
-        if (!contact || typeof contact !== 'object' || !(contact.phone || contact.email)) return;
-        const key = (contact.phone || '') + '|' + (contact.email || '');
-        if (sent.has(key)) return;
-        sent.add(key);
-        const out = new URLSearchParams();
-        out.set('contact', d[2].slice(0, 4000));
-        out.set('lang', L);
-        out.set('page', location.origin + location.pathname);
-        if (selected) out.set('package', pk[selected].name);
-        if (variant) out.set('v', variant);
-        for (const name of UTM) { const v = page.searchParams.get(name); if (v && v.length <= 256) out.set(name, v); }
-        if (consent.ads) for (const name of CLICK_IDS) { const v = page.searchParams.get(name); if (v && v.length <= 512) out.set(name, v); }
-        if (page.searchParams.get('leadtest') === '1') out.set('test', '1');
-        const ok = navigator.sendBeacon && navigator.sendBeacon(C.LEAD_COPY_HOOK, out);
-        if (!ok) fetch(C.LEAD_COPY_HOOK, {method: 'POST', mode: 'no-cors', keepalive: true, body: out}).catch(() => {});
-      } catch (e) { /* never interfere with the form */ }
-    });
+  const h = (tag, attrs, kids) => {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v === true) el.setAttribute(k, ''); else if (v !== false && v != null) el.setAttribute(k, v);
+    }
+    (kids || []).forEach(c => el.append(c));
+    return el;
+  };
+  const field = (label, input, hint) => h('label', {class: 'lf-field'}, [h('span', {class: 'lf-label'}, [label]), input].concat(hint ? [h('small', {}, [hint])] : []));
+  const sel = (name, opts, value) => {
+    const s = h('select', {name});
+    opts.forEach(([v, t]) => { const o = h('option', {value: v}, [t]); if (v === value) o.selected = true; s.append(o); });
+    return s;
+  };
+
+  const form = h('form', {class: 'lead-form', novalidate: true, 'aria-label': S.iframeTitle});
+  form.append(
+    h('div', {class: 'lf-row'}, [
+      field(F.name, h('input', {name: 'name', required: true, autocomplete: 'name', maxlength: '120'})),
+      field(F.phone, h('input', {name: 'phone', type: 'tel', required: true, autocomplete: 'tel', inputmode: 'tel', maxlength: '30'}))
+    ]),
+    field(F.email, h('input', {name: 'email', type: 'email', autocomplete: 'email', maxlength: '160'}), F.emailHint),
+    field(F.vehicle, h('input', {name: 'vehicle', required: true, placeholder: F.vehiclePh, maxlength: '120'}))
+  );
+  if (!isTint) {
+    const opts = [['', F.pkgUnsure]].concat(Object.keys(pk).map(k => [k, pk[k].name + ' · ' + fill(S.fromPrice, {price: pk[k].price})]));
+    form.append(field(F.pkg, sel('package', opts, selected)));
   }
-  const script = document.createElement('script'); script.src = new URL('/js/form_embed.js', url).href; script.async = true; document.body.append(script);
+  form.append(
+    h('div', {class: 'lf-row'}, [
+      field(F.timing, sel('timing', F.timingOpts.map(t => [t, t]), F.timingOpts[0])),
+      field(F.pref, sel('contact_pref', F.prefOpts.map(t => [t, t]), F.prefOpts[0]))
+    ]),
+    field(F.notes, h('textarea', {name: 'notes', rows: '3', maxlength: '1000', placeholder: F.notesPh})),
+    h('input', {type: 'text', name: 'company', tabindex: '-1', autocomplete: 'off', class: 'lf-hp', 'aria-hidden': 'true'}),
+    h('label', {class: 'lf-consent'}, [h('input', {type: 'checkbox', name: 'consent', value: 'yes', required: true}), h('span', {}, [F.consent])])
+  );
+  const err = h('p', {class: 'lf-error', role: 'alert', hidden: true});
+  const btn = h('button', {type: 'submit', class: 'btn lf-submit'}, [F.submit]);
+  form.append(err, btn, h('p', {class: 'lf-fine'}, [F.fine]));
+  mount.append(form);
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    err.hidden = true;
+    const d = new FormData(form);
+    const phoneDigits = String(d.get('phone') || '').replace(/\D/g, '');
+    const email = String(d.get('email') || '').trim();
+    let problem = '';
+    if (!String(d.get('name') || '').trim()) problem = F.errName;
+    else if (phoneDigits.length < 10) problem = F.errPhone;
+    else if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) problem = F.errEmail;
+    else if (!String(d.get('vehicle') || '').trim()) problem = F.errVehicle;
+    else if (!d.get('consent')) problem = F.errConsent;
+    if (problem) { err.textContent = problem; err.hidden = false; return; }
+    if (d.get('company')) return; // bot
+    btn.disabled = true; btn.textContent = F.sending;
+
+    const eid = 'iac-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+    const out = new URLSearchParams();
+    for (const [k, v] of d.entries()) if (k !== 'company') out.set(k, String(v).trim());
+    const pkKey = String(d.get('package') || '');
+    out.set('package', isTint ? 'Window tint' : (pk[pkKey] ? pk[pkKey].name : F.pkgUnsure));
+    if (isTint) { const tc = document.getElementById('tint-choice'); if (tc && tc.textContent) out.set('tint_choice', tc.textContent); }
+    out.set('service', isTint ? 'Window tint' : 'PPF');
+    out.set('lang', L);
+    out.set('page', location.origin + location.pathname);
+    out.set('event_id', eid);
+    if (C.OFFER_ACTIVE) out.set('offer', 'windshield');
+    if (variant) out.set('v', variant);
+    for (const name of UTM) { const v = page.searchParams.get(name); if (v && v.length <= 256) out.set(name, v); }
+    if (consent.ads) for (const name of CLICK_IDS) { const v = page.searchParams.get(name); if (v && v.length <= 512) out.set(name, v); }
+    out.set('ad_consent', consent.ads ? 'yes' : 'no');
+    if (page.searchParams.get('leadtest') === '1') out.set('test', '1');
+
+    let ok = false;
+    try { ok = !!(navigator.sendBeacon && navigator.sendBeacon(C.LEAD_HOOK, out)); } catch (e) {}
+    if (!ok) {
+      try { await fetch(C.LEAD_HOOK, {method: 'POST', mode: 'no-cors', keepalive: true, body: out}); ok = true; } catch (e) {}
+    }
+    if (!ok) { err.textContent = F.errSend; err.hidden = false; btn.disabled = false; btn.textContent = F.submit; return; }
+    const thanks = new URL(L === 'fr' ? '/fr/merci.html' : '/thanks.html', location.origin);
+    thanks.searchParams.set('event_id', eid);
+    if (variant) thanks.searchParams.set('v', variant);
+    location.href = thanks.href;
+  });
 }
