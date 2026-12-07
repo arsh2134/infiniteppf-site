@@ -47,6 +47,12 @@ window.IAC = {
   // While '' nothing loads and no consent banner shows. Preview the banner with ?consent_preview=1.
   PIXEL_ID: '1761102126026675',
 
+  // Google Ads (account 394-593-2978, the one running the IPPF campaigns). Loads only after the visitor accepts
+  // advertising cookies, same as the Meta Pixel. GOOGLE_ADS_CALL_SEND_TO = conversion action fired on every tap of a
+  // phone link ("Website Phone No. Clicks (1)", Contacts category). '' turns Google off.
+  GOOGLE_ADS_ID: 'AW-398310066',
+  GOOGLE_ADS_CALL_SEND_TO: 'AW-398310066/b-ycCNGAk6IcELL19r0B',
+
   // Response-time promise for the quote and thanks pages. CONFIRM WITH RISHI.
   // Only fill in once the GHL auto-text is live. '' = no time promise shown.
   RESPONSE_TIME: { en: '', fr: '' },        // e.g. { en: 'within 2 business hours', fr: 'd’ici 2 heures ouvrables' }
@@ -111,13 +117,13 @@ window.IAC = {
       consent: {
         label: 'Cookie consent',
         title: 'Cookies and ad measurement.',
-        message: 'We use necessary cookies to run this site and the quote form. With your permission, we also use the Meta Pixel (Meta Platforms) to measure and improve our ads. The pixel can identify your device and be used for advertising profiling, and Meta may process this data outside Quebec. It stays off unless you turn it on. You can change your choice at any time with “Cookie settings” at the bottom of every page.',
+        message: 'We use necessary cookies to run this site and the quote form. With your permission, we also use the Meta Pixel (Meta Platforms) and the Google Ads tag (Google) to measure and improve our ads, for example to count quote requests and taps on our phone number. These tags can identify your device and be used for advertising profiling, and Meta and Google may process this data outside Quebec. They stay off unless you turn it on. You can change your choice at any time with “Cookie settings” at the bottom of every page.',
         privacy: 'Privacy policy',
         refuse: 'Refuse',
         accept: 'Accept',
         settings: 'Settings',
         necessary: 'Necessary (always on): site operation, security, the quote form, remembering your cookie choice.',
-        ads: 'Advertising measurement: Meta Pixel',
+        ads: 'Advertising measurement: Meta Pixel and Google Ads',
         map: 'Map: Google Maps (loads only when you click the map)',
         save: 'Save my choices',
         mapButton: 'Show map',
@@ -168,13 +174,13 @@ window.IAC = {
       consent: {
         label: 'Consentement aux témoins',
         title: 'Témoins et mesure publicitaire.',
-        message: 'Nous utilisons des témoins nécessaires au fonctionnement du site et du formulaire de soumission. Avec votre permission, nous utilisons aussi le pixel Meta (Meta Platforms) pour mesurer et améliorer nos publicités. Ce pixel peut identifier votre appareil et servir au profilage publicitaire, et Meta peut traiter ces données à l’extérieur du Québec. Il demeure désactivé tant que vous ne l’activez pas. Vous pouvez modifier votre choix en tout temps au moyen du lien « Paramètres des témoins » au bas de chaque page.',
+        message: 'Nous utilisons des témoins nécessaires au fonctionnement du site et du formulaire de soumission. Avec votre permission, nous utilisons aussi le pixel Meta (Meta Platforms) et la balise Google Ads (Google) pour mesurer et améliorer nos publicités, par exemple pour compter les demandes de soumission et les appels lancés depuis notre numéro de téléphone. Ces balises peuvent identifier votre appareil et servir au profilage publicitaire, et Meta et Google peuvent traiter ces données à l’extérieur du Québec. Elles demeurent désactivées tant que vous ne les activez pas. Vous pouvez modifier votre choix en tout temps au moyen du lien « Paramètres des témoins » au bas de chaque page.',
         privacy: 'Politique de confidentialité',
         refuse: 'Refuser',
         accept: 'Accepter',
         settings: 'Paramètres',
         necessary: 'Nécessaires (toujours actifs) : fonctionnement du site, sécurité, formulaire de soumission, mémorisation de votre choix.',
-        ads: 'Mesure publicitaire : pixel Meta',
+        ads: 'Mesure publicitaire : pixel Meta et Google Ads',
         map: 'Carte : Google Maps (se charge seulement si vous cliquez sur la carte)',
         save: 'Enregistrer mes choix',
         mapButton: 'Afficher la carte',

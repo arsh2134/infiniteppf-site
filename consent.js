@@ -1,11 +1,12 @@
 /* Consent manager (Quebec Law 25), shared by EN and FR pages.
-   - Meta Pixel: off by default, loads only after Accept (or the toggle in Settings).
+   - Meta Pixel + Google Ads tag: off by default, load only after Accept (or the toggle in Settings).
+   - Every tap on a tel: link fires Meta 'Contact' + a Google Ads call-click conversion (when consented).
    - Google Maps: click-to-load, or auto-load if the visitor turned the Map toggle on.
    Settings and strings come from config.js (window.IAC). */
 (function () {
   'use strict';
   var C = window.IAC, T = C.t.consent;
-  var KEY = 'iac_consent_v2';
+  var KEY = 'iac_consent_v3'; // v3: Google Ads added to ad measurement, so earlier choices are asked again
   var q = new URLSearchParams(location.search);
   var preview = q.get('consent_preview') === '1'; // QA: show the banner even with no Pixel ID
 
@@ -40,6 +41,37 @@
     if (opts) window.fbq('track', name, params || {}, opts); else window.fbq('track', name, params || {});
   };
 
+  /* ---------- Google Ads tag (same consent as the pixel) ---------- */
+  var gLoaded = false;
+  function loadGoogle() {
+    if (gLoaded || !C.GOOGLE_ADS_ID) return;
+    gLoaded = true;
+    var s = document.createElement('script'); s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(C.GOOGLE_ADS_ID);
+    document.head.appendChild(s);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('consent', 'default', {ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'denied', analytics_storage: 'denied'});
+    window.gtag('js', new Date());
+    window.gtag('config', C.GOOGLE_ADS_ID);
+  }
+  function loadAds() { loadPixel(); loadGoogle(); }
+
+  /* ---------- Phone taps: one listener for every tel: link, incl. ones chat.js / calculator.js add later ---------- */
+  function trackCall(link) {
+    var path = location.pathname;
+    var service = /\/(tint|teintage)\//.test(path) ? 'Tint' : 'PPF';
+    var lang = (document.documentElement.lang || 'en').slice(0, 2);
+    var spot = link.closest('header') ? 'header' : link.closest('footer') ? 'footer' : link.closest('.mbar') ? 'mobile_bar'
+      : link.classList.contains('chat-chip') ? 'chat' : link.classList.contains('calc-call') ? 'calculator'
+      : link.closest('.thanks') ? 'thanks_page' : link.closest('.summary') ? 'quote_page' : 'page';
+    window.iacTrack('Contact', {method: 'phone', content_category: service, content_name: spot, language: lang});
+    if (gLoaded && window.gtag && C.GOOGLE_ADS_CALL_SEND_TO) {
+      window.gtag('event', 'conversion', {send_to: C.GOOGLE_ADS_CALL_SEND_TO, value: 1.0, currency: 'CAD'});
+      window.gtag('event', 'phone_click', {service: service, spot: spot, language: lang, page: path});
+    }
+  }
+
   /* ---------- Google Maps (click-to-load) ---------- */
   function loadMaps() {
     document.querySelectorAll('[data-map-src]').forEach(function (box) {
@@ -72,7 +104,7 @@
   function hide() { if (banner) banner.hidden = true; }
   function decide(ads, map) {
     state = { ads: ads, map: map }; write(state); hide();
-    if (ads) loadPixel();
+    if (ads) loadAds();
     if (map) loadMaps();
   }
   var pixelMode = function () { return !!C.PIXEL_ID || preview; };
@@ -115,11 +147,11 @@
     });
     document.addEventListener('click', function (e) {
       var t = e.target && e.target.closest && e.target.closest('a[href^="tel:"]');
-      if (t) window.iacTrack('Contact', {method: 'phone'});
+      if (t) trackCall(t);
     });
     setupMaps();
     if (!active) return;
-    if (state && state.ads && !preview) loadPixel();
+    if (state && state.ads && !preview) loadAds();
     if (!state || preview) show(false);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
