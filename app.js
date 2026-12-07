@@ -228,7 +228,7 @@ if (mount) {
     out.set('lang', L);
     out.set('page', location.origin + location.pathname);
     out.set('event_id', eid);
-    if (C.OFFER_ACTIVE) out.set('offer', 'windshield');
+    if (C.OFFER_ACTIVE && !isTint) out.set('offer', 'windshield');
     if (variant) out.set('v', variant);
     for (const name of UTM) { const v = page.searchParams.get(name); if (v && v.length <= 256) out.set(name, v); }
     if (consent.ads) for (const name of CLICK_IDS) { const v = page.searchParams.get(name); if (v && v.length <= 512) out.set(name, v); }
