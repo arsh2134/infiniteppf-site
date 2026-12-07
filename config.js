@@ -7,15 +7,30 @@ window.IAC = {
 
   /* ---------- SETTINGS: edit these ---------- */
 
-  // Windshield coating offer. false = hidden on every page (EN + FR), no offer param to GHL.
-  // Arsh Jr decision (Dec 6): stays false until Rishi approves the end date AND funding in writing.
-  // To turn on: set OFFER_ACTIVE: true together with OFFER_END and OFFER_INSTALL_BY below, in the same edit.
-  OFFER_ACTIVE: false,
-  // Offer end date as it should read on the page. CONFIRM WITH RISHI (plus his funding approval).
-  // While '' the page shows the undated short line.
-  OFFER_END: { en: '', fr: '' },            // e.g. { en: 'March 31, 2027', fr: '31 mars 2027' }
-  // Install deadline for the terms. CONFIRM WITH RISHI. Optional: '' leaves the clause out.
-  OFFER_INSTALL_BY: { en: '', fr: '' },     // e.g. { en: 'April 30, 2027', fr: '30 avril 2027' }
+  // HOLIDAY PROMO (Dec 7–24 2026). Arsh's call (Dec 7): book a PPF install by Dec 24, get a free windshield
+  // coating; install by Jan 31 2027. Funded by The Fine Details (Arsh), not by a PPF discount.
+  // Everything below switches itself OFF at OFFER_EXPIRES / HOLIDAY_EXPIRES (Toronto time), no deploy needed.
+  OFFER_EXPIRES: '2026-12-25T00:00:00-05:00',   // offer stops showing after Dec 24
+  HOLIDAY_EXPIRES: '2026-12-26T00:00:00-05:00', // Christmas styling stops after Dec 25
+  OFFER_ACTIVE: true,
+  OFFER_END: { en: 'December 24, 2026', fr: '24 décembre 2026' },
+  OFFER_INSTALL_BY: { en: 'January 31, 2027', fr: '31 janvier 2027' },
+  HOLIDAY: {
+    en: {
+      ribbon: 'Holiday offer: book your PPF by Dec 24 and get a free windshield coating.',
+      ribbonTint: 'Holiday season: book now, installed indoors in our heated bay all winter.',
+      cta: 'Claim it', ctaTint: 'Get my quote',
+      eyebrow: 'Holiday 2026 · XPEL paint protection film',
+      h1: ['Wrapped for', 'Christmas.']
+    },
+    fr: {
+      ribbon: 'Offre des fêtes : réservez votre pose d’ici le 24 déc. et obtenez un traitement de pare-brise gratuit.',
+      ribbonTint: 'Temps des fêtes : réservez maintenant, posé à l’intérieur dans notre garage chauffé tout l’hiver.',
+      cta: 'J’en profite', ctaTint: 'Ma soumission',
+      eyebrow: 'Fêtes 2026 · Pellicule de protection XPEL',
+      h1: ['Emballée pour', 'les fêtes.']
+    }
+  },
 
   // XPEL film per package. CONFIRM WITH RISHI.
   // While FILM_CONFIRMED is false the page says "XPEL paint protection film, exact film confirmed in your quote"
@@ -172,3 +187,9 @@ window.IAC.lang = (document.documentElement.lang || 'en').toLowerCase().indexOf(
 window.IAC.t = window.IAC.STRINGS[window.IAC.lang];
 window.IAC.path = window.IAC.PATHS[window.IAC.lang];
 if (window.IAC.lang === 'fr') window.IAC.PRIVACY_URL = window.IAC.PRIVACY_URL_FR;
+(function () {
+  var C = window.IAC, now = Date.now();
+  if (C.OFFER_ACTIVE && now >= Date.parse(C.OFFER_EXPIRES)) C.OFFER_ACTIVE = false;
+  C.HOLIDAY_ON = now < Date.parse(C.HOLIDAY_EXPIRES);
+  C.h = C.HOLIDAY[C.lang];
+})();

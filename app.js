@@ -50,6 +50,37 @@ document.querySelectorAll('a[data-terms]').forEach(link => link.addEventListener
   if (target && target.tagName === 'DETAILS') target.open = true;
 }));
 
+/* ---------- Holiday layer (config HOLIDAY_*, switches off by itself after Dec 25) ---------- */
+if (C.HOLIDAY_ON && C.h) {
+  const H = C.h, root = document.documentElement;
+  const tintPage = /\/(tint|teintage)\//.test(location.pathname);
+  root.classList.add('xmas');
+  const useOffer = C.OFFER_ACTIVE && !tintPage;
+  const bar = document.createElement('div');
+  bar.className = 'xmas-ribbon';
+  const p = document.createElement('p');
+  p.className = 'wrap';
+  const gift = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="1"/><path d="M2 9h20M12 9v12M12 9C9 9 7 7.6 7 6a2 2 0 0 1 4-.5L12 9l1-3.5A2 2 0 0 1 17 6c0 1.6-2 3-5 3"/></svg>';
+  const msg = document.createElement('span'); msg.textContent = useOffer ? H.ribbon : H.ribbonTint;
+  const a = document.createElement('a');
+  a.textContent = (useOffer ? H.cta : H.ctaTint) + ' →';
+  a.href = tintPage ? '#soumission' : (document.querySelector('#mount') ? '#mount' : routed(P.quote, selected, useOffer ? {offer: 'windshield'} : null).href);
+  p.innerHTML = gift; p.append(msg, a); bar.append(p);
+  document.body.prepend(bar);
+  const hero = document.querySelector('.hero');
+  if (hero) {
+    const snow = document.createElement('div'); snow.className = 'snow'; snow.setAttribute('aria-hidden', 'true');
+    hero.append(snow);
+    const eb = hero.querySelector('.eyebrow');
+    if (eb && !tintPage) eb.textContent = H.eyebrow;
+    const h1 = document.getElementById('hero-h1');
+    if (h1 && !tintPage && !hero.classList.contains('alt')) {
+      h1.textContent = H.h1[0]; h1.append(document.createElement('br'));
+      const em = document.createElement('em'); em.textContent = H.h1[1]; h1.append(em);
+    }
+  }
+}
+
 /* ---------- Film (named only once Rishi confirms) ---------- */
 const filmFor = key => (C.FILM_CONFIRMED && C.FILM[key]) || '';
 const filmText = key => filmFor(key) ? fill(S.filmNamed, {film: filmFor(key)}) : S.filmGeneric;

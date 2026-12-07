@@ -132,3 +132,22 @@ html:not(.offer-on) [data-offer-ui]{display:none!important} /* offer shown only 
 }
 .lead-form{display:grid;gap:14px;padding:20px 24px 24px}.lf-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.lf-field{display:grid;gap:6px}.lf-label{font-size:.86rem;font-weight:650;color:var(--ink)}.lf-field small{font-size:.78rem;color:var(--muted)}.lead-form input:not([type=checkbox]),.lead-form select,.lead-form textarea{width:100%;min-height:48px;padding:11px 13px;border:1px solid #b6bfc1;border-radius:4px;background:#fff;color:var(--ink);font:inherit;font-size:16px}.lead-form textarea{min-height:84px;resize:vertical}.lead-form input:focus,.lead-form select:focus,.lead-form textarea:focus{outline:3px solid #0075aa;outline-offset:1px;border-color:#0075aa}.lf-consent{display:flex;gap:10px;align-items:flex-start;font-size:.88rem;color:var(--muted);cursor:pointer}.lf-consent input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:#242a2f}.lf-submit{width:100%;border:0;cursor:pointer;font-size:1.05rem}.lf-submit[disabled]{opacity:.6;cursor:wait}.lf-error{color:#b3261e;font-weight:600;font-size:.9rem}.lf-fine{font-size:.82rem;color:var(--muted);text-align:center}.lf-hp{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;opacity:0}
 @media(max-width:600px){.lead-form{padding:15px}.lf-row{grid-template-columns:1fr}}
+/* ---------- Holiday 2026 (html.xmas, set by app.js until Dec 25) ---------- */
+.xmas-ribbon{position:relative;z-index:9;color:#fff;font-size:.9rem;line-height:1.35;background:linear-gradient(90deg,#7a0f1c,#a3192b 50%,#7a0f1c);border-bottom:2px solid var(--gold)}
+.xmas-ribbon:before{content:'';position:absolute;inset:0;opacity:.18;pointer-events:none;background-image:radial-gradient(#fff 1px,transparent 1.4px);background-size:22px 22px}
+.xmas-ribbon p{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;padding-block:9px;text-align:center;flex-wrap:wrap}
+.xmas-ribbon svg{color:var(--gold);flex:none}
+.xmas-ribbon span{font-weight:600}
+.xmas-ribbon a{color:var(--gold);font-weight:800;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+.xmas .hero .eyebrow{color:var(--gold)}
+.xmas .hero .eyebrow:before{content:'';width:14px;height:14px;flex:none;background:var(--gold);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1v22M2.5 6.5l19 11M21.5 6.5l-19 11' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1v22M2.5 6.5l19 11M21.5 6.5l-19 11' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.xmas .hero{border-bottom:4px solid #a3192b;box-shadow:inset 0 -4px 0 var(--gold)}
+.snow{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.55;background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(2px 2px at 90px 120px,#fff,transparent),radial-gradient(1.5px 1.5px at 160px 60px,#fff,transparent),radial-gradient(2.5px 2.5px at 230px 170px,#fff,transparent),radial-gradient(1.5px 1.5px at 300px 90px,#fff,transparent),radial-gradient(2px 2px at 60px 210px,#fff,transparent);background-size:320px 240px;animation:snowfall 18s linear infinite}
+.xmas .hero-inner{position:relative;z-index:2}.xmas .annotation{z-index:2}
+@keyframes snowfall{from{background-position:0 0}to{background-position:60px 240px}}
+@media (prefers-reduced-motion:reduce){.snow{animation:none}}
+.xmas .offer-line{background:#a3192b33;border-color:#ffd042aa}
+.xmas .sum-offer{border-left:4px solid #a3192b;padding-left:12px}
+.xmas .form-card{border-top:4px solid #a3192b}
+@media(max-width:600px){.xmas-ribbon{font-size:.82rem}.xmas-ribbon p{gap:6px;padding-block:8px}}
+.xmas .offer-tab{display:none!important}
