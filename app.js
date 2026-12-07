@@ -135,5 +135,37 @@ if (mount) {
   frame.id = 'inline-' + id; frame.title = S.iframeTitle;
   Object.assign(frame.dataset, {formId:id,layoutIframeId:frame.id,layout:'{"id":"INLINE"}',formName:'FORM | PPF | Quote',height:'830',triggerType:'alwaysShow',activationType:'alwaysActivated',deactivationType:'neverDeactivate'});
   frame.src = url.href; mount.append(frame);
+
+  /* Lead copy for Arsh. GHL's form reports the submitted contact to the parent page
+     (["set-sticky-contacts", "_ud", "<contact JSON>", ...]). Forward one copy per contact to
+     C.LEAD_COPY_HOOK. Rishi's form and CRM are untouched; if GHL never sends it, nothing breaks. */
+  if (C.LEAD_COPY_HOOK) {
+    const ghlOrigin = url.origin;
+    const sent = new Set();
+    window.addEventListener('message', event => {
+      try {
+        if (event.origin !== ghlOrigin || event.source !== frame.contentWindow) return;
+        const d = event.data;
+        if (!Array.isArray(d) || d[0] !== 'set-sticky-contacts' || typeof d[2] !== 'string') return;
+        let contact;
+        try { contact = JSON.parse(d[2]); } catch (e) { return; }
+        if (!contact || typeof contact !== 'object' || !(contact.phone || contact.email)) return;
+        const key = (contact.phone || '') + '|' + (contact.email || '');
+        if (sent.has(key)) return;
+        sent.add(key);
+        const out = new URLSearchParams();
+        out.set('contact', d[2].slice(0, 4000));
+        out.set('lang', L);
+        out.set('page', location.origin + location.pathname);
+        if (selected) out.set('package', pk[selected].name);
+        if (variant) out.set('v', variant);
+        for (const name of UTM) { const v = page.searchParams.get(name); if (v && v.length <= 256) out.set(name, v); }
+        if (consent.ads) for (const name of CLICK_IDS) { const v = page.searchParams.get(name); if (v && v.length <= 512) out.set(name, v); }
+        if (page.searchParams.get('leadtest') === '1') out.set('test', '1');
+        const ok = navigator.sendBeacon && navigator.sendBeacon(C.LEAD_COPY_HOOK, out);
+        if (!ok) fetch(C.LEAD_COPY_HOOK, {method: 'POST', mode: 'no-cors', keepalive: true, body: out}).catch(() => {});
+      } catch (e) { /* never interfere with the form */ }
+    });
+  }
   const script = document.createElement('script'); script.src = new URL('/js/form_embed.js', url).href; script.async = true; document.body.append(script);
 }

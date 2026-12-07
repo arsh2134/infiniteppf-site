@@ -36,6 +36,11 @@ window.IAC = {
   // Only fill in once the GHL auto-text is live. '' = no time promise shown.
   RESPONSE_TIME: { en: '', fr: '' },        // e.g. { en: 'within 2 business hours', fr: 'd’ici 2 heures ouvrables' }
 
+  // Lead copy for Arsh. Rishi's GHL form stays the real form (his CRM gets every lead); when it reports a
+  // submitted contact back to the page, app.js forwards that copy here (Zapier "IPPF Website Lead Copy to Arsh"
+  // -> email to arsh@thefinedetails.ca). '' turns the copy off. Add ?leadtest=1 to the quote URL to tag a test.
+  LEAD_COPY_HOOK: 'https://hooks.zapier.com/hooks/catch/27333799/CpudEDBJLyhSskWTf/',
+
   /* ---------- Per-language paths ---------- */
   PATHS: {
     en: { quote: 'quote.html', index: 'index.html', assets: 'assets/', ghl: {} },
