@@ -63,18 +63,24 @@ if (((holidayMode === 'on') || (holidayMode !== 'off' && C.HOLIDAY_ON)) && C.h) 
   const p = document.createElement('p');
   p.className = 'wrap';
   const gift = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="1"/><path d="M2 9h20M12 9v12M12 9C9 9 7 7.6 7 6a2 2 0 0 1 4-.5L12 9l1-3.5A2 2 0 0 1 17 6c0 1.6-2 3-5 3"/></svg>';
-  const msg = document.createElement('span'); msg.textContent = useOffer ? H.ribbon : H.ribbonTint;
+  const msg = document.createElement('span'); msg.className = 'rb-long'; msg.textContent = useOffer ? H.ribbon : H.ribbonTint;
+  const short = document.createElement('span'); short.className = 'rb-short'; short.textContent = (useOffer ? H.ribbonShort : H.ribbonTintShort) || msg.textContent;
   const a = document.createElement('a');
   a.textContent = (useOffer ? H.cta : H.ctaTint) + ' →';
   a.href = tintPage ? '#soumission' : (document.querySelector('#mount') ? '#mount' : routed(P.quote, selected, useOffer ? {offer: 'windshield'} : null).href);
-  p.innerHTML = gift; p.append(msg, a); bar.append(p);
+  p.innerHTML = gift; p.append(msg, short, a); bar.append(p);
   document.body.prepend(bar);
   const hero = document.querySelector('.hero');
   if (hero) {
     const snow = document.createElement('div'); snow.className = 'snow'; snow.setAttribute('aria-hidden', 'true');
     hero.append(snow);
     const eb = hero.querySelector('.eyebrow');
-    if (eb && !tintPage) eb.textContent = H.eyebrow;
+    if (eb && !tintPage) {
+      // "Holiday 2026 · XPEL ..." -> the holiday prefix is its own span so mobile can drop it (the ribbon already says holiday)
+      const parts = H.eyebrow.split(' · '), pre = document.createElement('span');
+      pre.className = 'eb-holiday'; pre.textContent = parts.length > 1 ? parts.shift() + ' · ' : '';
+      eb.textContent = ''; eb.append(pre, document.createTextNode(parts.join(' · ')));
+    }
     const h1 = document.getElementById('hero-h1');
     if (h1 && !tintPage && !hero.classList.contains('alt')) {
       h1.textContent = H.h1[0]; h1.append(document.createElement('br'));

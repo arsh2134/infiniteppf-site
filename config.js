@@ -19,6 +19,7 @@ window.IAC = {
     en: {
       ribbon: 'Holiday offer: book your PPF by Dec 24 and get a free windshield coating.',
       ribbonTint: 'Holiday season: book now, installed indoors in our heated bay all winter.',
+      ribbonShort: 'Free windshield coating · book by Dec 24', ribbonTintShort: 'Installed indoors all winter',
       cta: 'Claim it', ctaTint: 'Get my quote',
       eyebrow: 'Holiday 2026 · XPEL paint protection film',
       h1: ['Wrapped for', 'Christmas.']
@@ -26,6 +27,7 @@ window.IAC = {
     fr: {
       ribbon: 'Offre des fêtes : réservez votre pose d’ici le 24 déc. et obtenez un traitement de pare-brise gratuit.',
       ribbonTint: 'Temps des fêtes : réservez maintenant, posé à l’intérieur dans notre garage chauffé tout l’hiver.',
+      ribbonShort: 'Pare-brise gratuit · d’ici le 24 déc.', ribbonTintShort: 'Posé à l’intérieur tout l’hiver',
       cta: 'J’en profite', ctaTint: 'Ma soumission',
       eyebrow: 'Fêtes 2026 · Pellicule de protection XPEL',
       h1: ['Emballée pour', 'les fêtes.']

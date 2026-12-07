@@ -304,3 +304,21 @@ html:not(.offer-on) [data-offer-ui]{display:none!important} /* offer shown only 
 .chat-launch{background:#fff;color:var(--ink);border:1px solid #d5dbdb}
 .chat-launch-ic{width:30px;height:30px;border-radius:50%;background:var(--gold);color:var(--ink)}
 .chat-launch-ic svg{width:17px;height:17px}
+/* ---------- Mobile declutter (Dec 7 2026): one floating thing at a time, one line of holiday, no duplicate CTAs ---------- */
+.rb-short{display:none}
+.chat-hero{display:inline-flex;align-items:center;gap:6px}
+.chat-hero:before{content:'';width:16px;height:16px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v11H9l-5 4z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v11H9l-5 4z'/%3E%3C/svg%3E") center/contain no-repeat}
+@media (min-width:601px){.chat-hero{display:none}}
+@media (max-width:600px){
+  .xmas-ribbon{font-size:.8rem}
+  .xmas-ribbon p{flex-wrap:nowrap;gap:8px;padding-block:7px}
+  .xmas-ribbon svg{width:16px;height:16px}
+  .xmas-ribbon .rb-long{display:none}
+  .xmas-ribbon .rb-short{display:inline;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  header .bar .btn{display:none}
+  .hero .eyebrow .eb-holiday{display:none}
+  .has-chat .hero .actions .text-action[href="#coverage"]{display:none}
+  .hero .actions{flex-wrap:wrap;row-gap:14px}
+  .chat-launch,.chat-teaser{transition:opacity .2s,visibility .2s}
+  .chat-float-away .chat-launch,.chat-float-away .chat-teaser{opacity:0;visibility:hidden;pointer-events:none}
+}

@@ -18,7 +18,7 @@
   /* ---------- Strings ---------- */
   const T = {
     en: {
-      launcher: 'Get my price', teaser: 'Get your exact PPF price in 60 seconds.', close: 'Close chat', dismiss: 'Dismiss',
+      launcher: 'Get my price', hero: 'Instant price', teaser: 'Get your exact PPF price in 60 seconds.', close: 'Close chat', dismiss: 'Dismiss',
       title: 'Infinite PPF Assistant', sub: 'XPEL installer · Gatineau · replies instantly',
       ph: 'Type your car or a question', send: 'Send', scope: 'Answers about paint protection and tint only',
       hi: 'Hey! I’ll get you an exact PPF price in about a minute. What are you driving? Type it, or tap a type.',
@@ -67,7 +67,7 @@
       }
     },
     fr: {
-      launcher: 'Mon prix', teaser: 'Obtenez le prix exact de votre pellicule en 60 secondes.', close: 'Fermer le clavardage', dismiss: 'Fermer',
+      launcher: 'Mon prix', hero: 'Prix instantané', teaser: 'Obtenez le prix exact de votre pellicule en 60 secondes.', close: 'Fermer le clavardage', dismiss: 'Fermer',
       title: 'Assistant Infinite PPF', sub: 'Installateur XPEL · Gatineau · réponse instantanée',
       ph: 'Votre véhicule ou une question', send: 'Envoyer', scope: 'Réponses sur la pellicule de protection et la teinte seulement',
       hi: 'Bonjour! Je vous donne un prix exact en environ une minute. Que conduisez-vous? Écrivez-le ou choisissez un type.',
@@ -509,7 +509,33 @@
   teaserX.addEventListener('click', () => { teaser.hidden = true; try { sessionStorage.setItem('ippf_chat_teaser', '1'); } catch (e) {} });
   closeBtn.addEventListener('click', close);
   panel.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  /* Mobile declutter: the chat gets a button next to the hero CTA, and the floating launcher + teaser only appear
+     once that button has scrolled off screen, and never while the cookie banner is open. */
+  const mobile = matchMedia('(max-width:600px)');
+  const heroActions = document.querySelector('.hero .actions');
+  if (heroActions && !heroActions.querySelector('[data-chat]')) {
+    const hb = h('a', {href: '#', class: 'text-action chat-hero', 'data-chat': ''}, [T.hero || T.launcher]);
+    heroActions.append(hb);
+  }
   document.querySelectorAll('[data-chat]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); open(); }));
+  const root = document.documentElement;
+  const consentOpen = () => { const c = document.querySelector('.consent'); return !!(c && !c.hidden); };
+  let heroVisible = !!heroActions;
+  function placeFloat() {
+    const away = mobile.matches && (heroVisible || consentOpen());
+    root.classList.toggle('chat-float-away', away);
+    if (!away) maybeTeaser();
+  }
+  if (heroActions && 'IntersectionObserver' in window) {
+    new IntersectionObserver(es => { heroVisible = es[0].isIntersecting; placeFloat(); }, {rootMargin: '0px 0px -80px 0px'}).observe(heroActions);
+  } else heroVisible = false;
+  let seenTeaser = false; try { seenTeaser = !!sessionStorage.getItem('ippf_chat_teaser'); } catch (e) {}
+  let teaserArmed = false;
+  function maybeTeaser() {
+    if (teaserArmed || seenTeaser || S.started) return;
+    teaserArmed = true;
+    setTimeout(() => { if (panel.hidden && !S.started && !root.classList.contains('chat-float-away')) teaser.hidden = false; else teaserArmed = false; }, 6000);
+  }
   // Keep the launcher and teaser above the cookie banner while it is open.
   function clearBanner() {
     const c = document.querySelector('.consent');
@@ -518,10 +544,9 @@
     const t = off ? 'translateY(-' + off + 'px)' : '';
     launcher.style.transform = t; teaser.style.transform = t;
   }
-  new MutationObserver(clearBanner).observe(document.body, {subtree: true, childList: true, attributes: true, attributeFilter: ['hidden']});
+  new MutationObserver(() => { clearBanner(); placeFloat(); }).observe(document.body, {subtree: true, childList: true, attributes: true, attributeFilter: ['hidden']});
   addEventListener('resize', clearBanner);
   setTimeout(clearBanner, 300);
-  let seenTeaser = false; try { seenTeaser = !!sessionStorage.getItem('ippf_chat_teaser'); } catch (e) {}
   if (url.searchParams.get('chat') === '1') open();
-  else if (!seenTeaser) setTimeout(() => { if (panel.hidden && !S.started) teaser.hidden = false; }, 6000);
+  else placeFloat();
 })();
